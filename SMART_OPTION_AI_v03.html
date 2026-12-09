@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111f"><meta name="description" content="SMART OPTION AI free paper trading tool">
+<link rel="manifest" href="manifest.json"><title>SMART OPTION AI</title>
+<style>
+:root{--bg:#07101e;--panel:#111e30;--line:#293b54;--txt:#edf4ff;--muted:#9eacc0;--green:#35d6a0;--red:#ff7180;--gold:#ffc95c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px system-ui,sans-serif}
+header{padding:18px;background:#08111f;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0 0 7px}.tag{color:var(--gold);font-size:12px;border:1px solid #82651d;border-radius:20px;padding:5px 10px}
+main{max-width:760px;margin:auto;padding:12px 14px 28px}.note,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0}
+.note{font-size:14px;line-height:1.55}.warning{border-color:#806321}.muted,.small{color:var(--muted);font-size:13px;line-height:1.55}
+h2{font-size:14px;color:var(--muted);letter-spacing:1px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:#c4d0e1;margin:0 0 6px}
+input,select{width:100%;min-height:47px;border:1px solid #344862;border-radius:11px;background:#091526;color:white;padding:10px;font:inherit;min-width:0}
+button{border:1px solid #344862;border-radius:12px;padding:13px 15px;background:#1c2d45;color:white;font-weight:700;margin:10px 7px 0 0;font:inherit}
+button.primary{background:#116b5a;border-color:#248b76}.full{width:100%}.decision{text-align:center;padding:20px}.decision strong{display:block;font-size:28px;color:var(--gold);margin:8px}
+.plan,.kpis{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.plan div{padding:11px 0;border-bottom:1px solid var(--line)}.plan span{font-size:13px;color:var(--muted)}.plan b{float:right}
+.kpis{gap:10px}.kpi{background:#091526;border-radius:12px;padding:12px}.kpi span{display:block;color:var(--muted);font-size:12px}.kpi b{display:block;margin-top:5px;font-size:18px}
+.good{color:var(--green)}.bad{color:var(--red)}.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#172b40;color:#78b8ff;font-size:12px}
+footer{text-align:center;color:#718198;font-size:12px;padding:22px 8px}
+@media(max-width:420px){.card{padding:14px}label{font-size:12px}input,select{font-size:15px}}
+</style></head>
+<body>
+<header><h1>◇ SMART OPTION AI</h1><span class="tag">VERSION 0.3 · FREE PAPER MODE</span></header>
+<main>
+<div class="note warning"><b>મહત્વપૂર્ણ:</b> આ વર્ઝન સત્તાવાર NSE Live Feed અથવા Groww સાથે જોડાયેલું નથી. Market અને Option ભાવ વિશ્વસનીય સ્રોતમાં જોઈને જાતે દાખલ કરો. ખોટા ભાવ પરથી BUY/SELL સિગ્નલ નહીં મળે. આ માત્ર શૈક્ષણિક Paper Trading સાધન છે, નાણાકીય સલાહ નથી.</div>
+<section class="card"><h2>MARKET DATA · જાતે દાખલ કરો</h2><div class="grid">
+<div><label>Market</label><select id="market"><option>NIFTY</option><option>BANKNIFTY</option><option>SENSEX</option></select></div>
+<div><label>Timeframe</label><select id="tf"><option>1 MIN</option><option>3 MIN</option><option selected>5 MIN</option><option>15 MIN</option></select></div>
+<div><label>Spot / Index Price</label><input id="spot" type="number" step=".05" placeholder="હાલનો Index ભાવ"></div>
+<div><label>VWAP</label><input id="vwap" type="number" step=".05" placeholder="VWAP"></div>
+<div><label>EMA 20</label><input id="ema20" type="number" step=".05" placeholder="EMA 20"></div>
+<div><label>EMA 50</label><input id="ema50" type="number" step=".05" placeholder="EMA 50"></div>
+<div><label>RSI (14)</label><input id="rsi" type="number" min="0" max="100" step=".1" placeholder="0 થી 100"></div>
+<div><label>Data checked time</label><input id="checkedAt" type="time"></div>
+</div><p class="small">બધા પાંચ Market inputs જરૂરી છે. RSI 70થી ઉપર અથવા 30થી નીચે હોય તો આ સરળ નિયમો NO TRADE બતાવશે. એક જ timeframeના તાજા મૂલ્યો દાખલ કરો.</p></section>
+<section class="card"><h2>OPTION PAPER PLAN</h2><div class="grid">
+<div><label>Strike Price</label><input id="strike" type="number" step="1" placeholder="Strike"></div>
+<div><label>Option Premium · Entry (₹)</label><input id="entry" type="number" step=".05" placeholder="Entry premium"></div>
+<div><label>Stop Loss (₹)</label><input id="sl" type="number" step=".05" placeholder="Entry કરતાં ઓછું"></div>
+<div><label>Current Premium (₹)</label><input id="current" type="number" step=".05" placeholder="હાલનો premium"></div>
+<div><label>Alerts</label><select id="alerts"><option value="on">ON</option><option value="off">OFF</option></select></div>
+<div><label>Signal strength</label><input id="strength" value="—" readonly></div></div>
+<button class="primary full" id="analyze">AI SIGNAL ગણો</button>
+<p class="small">આ indicator checklist છે, machine-learning AI કે guaranteed prediction નથી. CALL/PUT Market bias છે; risk યોગ્ય ન હોય તો NO TRADE જ રહેશે.</p></section>
+<section class="card decision"><h2>SMART TRADING DECISION</h2><strong id="decision">NO TRADE</strong><p id="reason" class="muted">બધા Market inputs દાખલ કરીને AI SIGNAL ગણો.</p><span class="pill" id="bias">WAITING FOR DATA</span></section>
+<section class="card"><h2>OPTION PLAN</h2><div class="plan">
+<div><span>Suggested Option</span><b id="potype">—</b></div><div><span>Strike</span><b id="pstrike">—</b></div>
+<div><span>Entry</span><b id="pentry">—</b></div><div><span>Stop Loss</span><b id="psl">—</b></div>
+<div><span>Target 1 · 1R</span><b id="pt1">—</b></div><div><span>Target 2 · 2R</span><b id="pt2">—</b></div>
+<div><span>Target 3 · 3R</span><b id="pt3">—</b></div><div><span>Current</span><b id="pcurrent">—</b></div></div></section>
+<section class="card"><h2>PAPER P&L · PER UNIT</h2><div class="kpis">
+<div class="kpi"><span>Change</span><b id="change">—</b></div><div class="kpi"><span>Return</span><b id="ret">—</b></div></div><p class="small">એક option unit દીઠ. Brokerage, taxes, slippage અને lot size સામેલ નથી.</p></section>
+<section class="card"><h2>ALERTS & SAVE</h2><p id="alertText" class="small">પેજ ખુલ્લું હોય અને Current Premium અપડેટ કરો ત્યારે SL/Target alert આપી શકાશે. બંધ પેજમાં alert ની ખાતરી નથી.</p>
+<button id="notify">Notification Permission</button><button id="save">આ પ્લાન સેવ કરો</button><button id="reset">રીસેટ</button></section>
+<footer>SMART OPTION AI · Version 0.3 · Manual market data · Paper trading only · Not financial advice</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),n=id=>{let x=parseFloat($(id).value);return Number.isFinite(x)?x:null},m=x=>x===null||!Number.isFinite(x)?"—":"₹"+x.toFixed(2);
+let lastAlert="";
+function signal(){
+ let s=n("spot"),v=n("vwap"),a=n("ema20"),b=n("ema50"),r=n("rsi");
+ if([s,v,a,b,r].some(x=>x===null)||s<=0||v<=0||a<=0||b<=0||r<0||r>100)return {side:"NONE",score:0,reason:"Spot, VWAP, EMA 20, EMA 50 અને RSI ના સાચા મૂલ્યો દાખલ કરો."};
+ if(r>=70||r<=30)return {side:"NONE",score:0,reason:"RSI અતિશય સ્તરે છે. સુરક્ષિત નિયમ મુજબ NO TRADE."};
+ let bull=[s>v,a>b,s>a,r>=52&&r<70].filter(Boolean).length;
+ let bear=[s<v,a<b,s<a,r<=48&&r>30].filter(Boolean).length;
+ if(bull>=3&&bull>bear)return {side:"CALL",score:bull,reason:"ભાવ VWAP/EMA ની ઉપર અને RSI bullish ક્ષેત્રમાં છે. આ માત્ર paper signal છે."};
+ if(bear>=3&&bear>bull)return {side:"PUT",score:bear,reason:"ભાવ VWAP/EMA ની નીચે અને RSI bearish ક્ષેત્રમાં છે. આ માત્ર paper signal છે."};
+ return {side:"NONE",score:Math.max(bull,bear),reason:"Indicators એકમત નથી. સ્પષ્ટ setup ન હોવાથી NO TRADE."};
+}
+function alertUser(title,msg){try{navigator.vibrate?.([180,80,180])}catch(e){}if("Notification"in window&&Notification.permission==="granted")new Notification("SMART OPTION AI · "+title,{body:msg});$("alertText").textContent=msg+" (પેજ ખુલ્લું હોય ત્યારે જ.)";}
+function render(){
+ let q=signal(),e=n("entry"),sl=n("sl"),c=n("current"),k=n("strike"),valid=e!==null&&sl!==null&&e>0&&sl>0&&sl<e,side=q.side;
+ $("strength").value=q.score?q.score+"/4":"—";$("bias").textContent=side==="NONE"?"NO CLEAR BIAS":side+" BIAS";
+ $("decision").textContent="NO TRADE";$("reason").textContent=q.reason;$("potype").textContent=side==="NONE"?"—":side+" (CE/PE)";
+ $("pstrike").textContent=k??"—";$("pentry").textContent=m(e);$("psl").textContent=m(sl);$("pcurrent").textContent=m(c);
+ ["pt1","pt2","pt3"].forEach(x=>$(x).textContent="—");$("change").textContent="—";$("ret").textContent="—";
+ if(valid){
+  let risk=e-sl,t=[e+risk,e+2*risk,e+3*risk];["pt1","pt2","pt3"].forEach((x,i)=>$(x).textContent=m(t[i]));
+  if(c!==null&&c>0){let d=c-e,p=d/e*100;$("change").textContent=(d>=0?"+":"")+m(d);$("ret").textContent=(p>=0?"+":"")+p.toFixed(2)+"%";$("change").className=d>=0?"good":"bad";$("ret").className=p>=0?"good":"bad";
+   let hit=c<=sl?"SL":c>=t[2]?"T3":c>=t[1]?"T2":c>=t[0]?"T1":"";
+   if(hit){$("decision").textContent=hit==="SL"?"STOP LOSS HIT":"TARGET "+hit.slice(1)+" HIT";if($("alerts").value==="on"&&lastAlert!==hit){alertUser(hit,hit==="SL"?"Stop Loss level touched.":"Target level touched.");lastAlert=hit;}}
+   else if(side!=="NONE"){$("decision").textContent="PAPER PLAN ACTIVE";}
+  }
+ }else{$("reason").textContent=q.reason+" Entry premium અને તેના કરતાં ઓછો Stop Loss દાખલ કરો.";}
+ if(valid&&side!=="NONE"&&(c===null||c<=0)){$("decision").textContent="SETUP FOUND · WAIT";$("reason").textContent=q.reason+" હાલનો premium નાખીને paper status તપાસો.";}
+}
+$("analyze").onclick=()=>{lastAlert="";render()};
+["market","tf","spot","vwap","ema20","ema50","rsi","entry","sl","current","strike","alerts"].forEach(id=>$(id).addEventListener("change",render));
+$("current").addEventListener("input",render);
+$("notify").onclick=async()=>{if(!("Notification"in window)){alert("આ browser માં notification support નથી.");return}let p=await Notification.requestPermission();alert(p==="granted"?"Notification permission ચાલુ થયું.":"Permission મળ્યું નથી. Browser settings તપાસો.")};
+$("save").onclick=()=>{let d={};["market","tf","spot","vwap","ema20","ema50","rsi","checkedAt","strike","entry","sl","current","alerts"].forEach(k=>d[k]=$(k).value);try{localStorage.setItem("smartOptionAI_v03",JSON.stringify(d));alert("પ્લાન આ browser માં સેવ થયો.")}catch(e){alert("સેવ થઈ શક્યો નથી.")}};
+$("reset").onclick=()=>{if(confirm("બધી વિગતો રીસેટ કરવી છે?")){["spot","vwap","ema20","ema50","rsi","checkedAt","strike","entry","sl","current"].forEach(k=>$(k).value="");lastAlert="";render()}};
+try{let d=JSON.parse(localStorage.getItem("smartOptionAI_v03")||"null");if(d)Object.keys(d).forEach(k=>{if($(k))$(k).value=d[k]})}catch(e){}
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script></body></html>
